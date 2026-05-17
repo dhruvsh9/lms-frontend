@@ -1,4 +1,4 @@
-import { startTransition, useDeferredValue, useEffect, useState } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -37,7 +37,6 @@ export function DashboardPage() {
   const { accessToken, logout, session } = useAuth();
   const [query, setQuery] = useState<LeadQueryParams>(INITIAL_QUERY);
   const [searchValue, setSearchValue] = useState('');
-  const deferredSearchValue = useDeferredValue(searchValue);
   const [refreshKey, setRefreshKey] = useState(0);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [pagination, setPagination] = useState<LeadsPagination>(EMPTY_PAGINATION);
@@ -55,18 +54,24 @@ export function DashboardPage() {
   const [isDeletingLead, setIsDeletingLead] = useState(false);
 
   useEffect(() => {
-    setQuery((currentQuery) => {
-      if (currentQuery.search === deferredSearchValue) {
-        return currentQuery;
-      }
+    const timeoutId = window.setTimeout(() => {
+      setQuery((currentQuery) => {
+        if (currentQuery.search === searchValue) {
+          return currentQuery;
+        }
 
-      return {
-        ...currentQuery,
-        search: deferredSearchValue,
-        page: 1,
-      };
-    });
-  }, [deferredSearchValue]);
+        return {
+          ...currentQuery,
+          search: searchValue,
+          page: 1,
+        };
+      });
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [searchValue]);
 
   useEffect(() => {
     if (!accessToken) {
