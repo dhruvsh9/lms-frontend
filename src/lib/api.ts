@@ -14,6 +14,11 @@ type ApiErrorShape = {
   error?: string;
 };
 
+export type DownloadFileResult = {
+  blob: Blob;
+  fileName: string;
+};
+
 function buildUrl(path: string, query?: Record<string, string | number | undefined>) {
   const url = new URL(path, API_BASE_URL);
 
@@ -55,6 +60,16 @@ function parseJsonPayload(text: string): unknown {
   }
 }
 
+function getDownloadFileName(contentDisposition: string | null, fallback: string): string {
+  if (!contentDisposition) {
+    return fallback;
+  }
+
+  const match = contentDisposition.match(/filename="?([^";]+)"?/i);
+
+  return match?.[1] ?? fallback;
+}
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers();
 
@@ -86,6 +101,30 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return payload as T;
 }
 
+async function requestBlob(path: string, options: RequestOptions = {}): Promise<DownloadFileResult> {
+  const headers = new Headers();
+
+  if (options.accessToken) {
+    headers.set('Authorization', `Bearer ${options.accessToken}`);
+  }
+
+  const response = await fetch(buildUrl(path, options.query), {
+    method: options.method ?? 'GET',
+    headers,
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    const payload = parseJsonPayload(text);
+    throw new Error(getErrorMessage(payload, response.status));
+  }
+
+  return {
+    blob: await response.blob(),
+    fileName: getDownloadFileName(response.headers.get('Content-Disposition'), 'leads.csv'),
+  };
+}
+
 export function registerUser(payload: RegisterPayload) {
   return request<RegisterResponse>('/api/auth/register', {
     method: 'POST',
@@ -109,6 +148,18 @@ export function getLeads(accessToken: string, query: LeadQueryParams) {
       sort: query.sort,
       page: query.page,
       limit: query.limit,
+    },
+    accessToken,
+  });
+}
+
+export function exportLeadsCsv(accessToken: string, query: LeadQueryParams) {
+  return requestBlob('/api/leads/export', {
+    query: {
+      status: query.status,
+      source: query.source,
+      search: query.search,
+      sort: query.sort,
     },
     accessToken,
   });

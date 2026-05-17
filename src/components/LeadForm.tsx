@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import { LEAD_STATUS_OPTIONS, type Lead, type LeadPayload } from '../types/lead';
 
@@ -20,6 +20,21 @@ const EMPTY_FORM: LeadPayload = {
   notes: '',
 };
 
+function getInitialFormValues(activeLead?: Lead | null): LeadPayload {
+  if (!activeLead) {
+    return EMPTY_FORM;
+  }
+
+  return {
+    name: activeLead.name,
+    email: activeLead.email,
+    phone: activeLead.phone,
+    status: activeLead.status,
+    source: activeLead.source,
+    notes: activeLead.notes,
+  };
+}
+
 export function LeadForm({
   activeLead,
   feedbackMessage,
@@ -28,23 +43,7 @@ export function LeadForm({
   onCancelEdit,
   onSubmit,
 }: LeadFormProps) {
-  const [formValues, setFormValues] = useState<LeadPayload>(EMPTY_FORM);
-
-  useEffect(() => {
-    if (!activeLead) {
-      setFormValues(EMPTY_FORM);
-      return;
-    }
-
-    setFormValues({
-      name: activeLead.name,
-      email: activeLead.email,
-      phone: activeLead.phone,
-      status: activeLead.status,
-      source: activeLead.source,
-      notes: activeLead.notes,
-    });
-  }, [activeLead]);
+  const [formValues, setFormValues] = useState<LeadPayload>(() => getInitialFormValues(activeLead));
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -2,8 +2,11 @@ import type { Lead, LeadQueryParams, LeadsPagination } from '../types/lead';
 
 type LeadListProps = {
   errorMessage?: string | null;
+  exportErrorMessage?: string | null;
   isLoading: boolean;
+  isExporting: boolean;
   leads: Lead[];
+  onDownloadCsv: () => void;
   onDelete: (lead: Lead) => void;
   onEdit: (lead: Lead) => void;
   onQueryChange: (updates: Partial<LeadQueryParams>) => void;
@@ -17,8 +20,11 @@ type LeadListProps = {
 
 export function LeadList({
   errorMessage,
+  exportErrorMessage,
   isLoading,
+  isExporting,
   leads,
+  onDownloadCsv,
   onDelete,
   onEdit,
   onQueryChange,
@@ -39,8 +45,13 @@ export function LeadList({
             Search by name or email, narrow with filters, then inspect or edit individual records.
           </p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-300">
-          {pagination.total} total leads
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-300">
+            {pagination.total} total leads
+          </div>
+          <button className="button-secondary" disabled={isExporting} onClick={onDownloadCsv} type="button">
+            {isExporting ? 'Downloading...' : 'Download CSV'}
+          </button>
         </div>
       </div>
 
@@ -103,6 +114,8 @@ export function LeadList({
       </div>
 
       {errorMessage ? <div className="notice-error mt-4">{errorMessage}</div> : null}
+
+      {exportErrorMessage ? <div className="notice-error mt-4">{exportErrorMessage}</div> : null}
 
       {isLoading ? <div className="notice-info mt-4">Loading leads...</div> : null}
 

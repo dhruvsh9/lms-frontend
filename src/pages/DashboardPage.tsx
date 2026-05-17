@@ -5,8 +5,8 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { LeadDetail } from '../components/LeadDetail';
 import { LeadForm } from '../components/LeadForm';
 import { LeadList } from '../components/LeadList';
-import { useAuth } from '../context/AuthContext';
-import { createLead, deleteLead, getLeadById, getLeads, updateLead } from '../lib/api';
+import { useAuth } from '../context/useAuth';
+import { createLead, deleteLead, exportLeadsCsv, getLeadById, getLeads, updateLead } from '../lib/api';
 import type { Lead, LeadPayload, LeadQueryParams, LeadsPagination } from '../types/lead';
 
 const INITIAL_QUERY: LeadQueryParams = {
@@ -52,6 +52,8 @@ export function DashboardPage() {
   const [deleteTarget, setDeleteTarget] = useState<Lead | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeletingLead, setIsDeletingLead] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [isExportingCsv, setIsExportingCsv] = useState(false);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -124,9 +126,6 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (!accessToken || !selectedLeadId) {
-      setSelectedLead(null);
-      setDetailError(null);
-      setIsLoadingDetail(false);
       return;
     }
 
@@ -240,6 +239,32 @@ export function DashboardPage() {
     }
   }
 
+  async function handleDownloadCsv() {
+    if (!accessToken) {
+      return;
+    }
+
+    setIsExportingCsv(true);
+    setExportError(null);
+
+    try {
+      const { blob, fileName } = await exportLeadsCsv(accessToken, query);
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = downloadUrl;
+      link.download = fileName;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : 'Failed to download CSV');
+    } finally {
+      setIsExportingCsv(false);
+    }
+  }
+
   function handleLogout() {
     logout();
     startTransition(() => {
@@ -279,14 +304,15 @@ export function DashboardPage() {
             feedbackMessage={formFeedback.message}
             feedbackTone={formFeedback.tone}
             isSubmitting={isSubmittingLead}
+            key={editingLead?.id ?? 'new-lead'}
             onCancelEdit={() => setEditingLead(null)}
             onSubmit={handleLeadSubmit}
           />
 
           <LeadDetail
-            errorMessage={detailError}
-            isLoading={isLoadingDetail}
-            lead={selectedLead}
+            errorMessage={selectedLeadId ? detailError : null}
+            isLoading={Boolean(selectedLeadId) && isLoadingDetail}
+            lead={selectedLeadId ? selectedLead : null}
             onDelete={(lead) => {
               setDeleteTarget(lead);
               setDeleteError(null);
@@ -300,8 +326,11 @@ export function DashboardPage() {
 
         <LeadList
           errorMessage={listError}
+          exportErrorMessage={exportError}
+          isExporting={isExportingCsv}
           isLoading={isLoadingLeads}
           leads={leads}
+          onDownloadCsv={handleDownloadCsv}
           onDelete={(lead) => {
             setDeleteTarget(lead);
             setDeleteError(null);
@@ -313,7 +342,11 @@ export function DashboardPage() {
           }}
           onQueryChange={handleQueryChange}
           onSearchChange={setSearchValue}
-          onSelect={(leadId) => setSelectedLeadId(leadId)}
+          onSelect={(leadId) => {
+            setSelectedLeadId(leadId);
+            setSelectedLead(null);
+            setDetailError(null);
+          }}
           pagination={pagination}
           query={query}
           searchValue={searchValue}
