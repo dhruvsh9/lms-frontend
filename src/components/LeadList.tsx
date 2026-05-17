@@ -6,6 +6,7 @@ type LeadListProps = {
   isLoading: boolean;
   isExporting: boolean;
   leads: Lead[];
+  canDelete: boolean;
   onDownloadCsv: () => void;
   onDelete: (lead: Lead) => void;
   onEdit: (lead: Lead) => void;
@@ -24,6 +25,7 @@ export function LeadList({
   isLoading,
   isExporting,
   leads,
+  canDelete,
   onDownloadCsv,
   onDelete,
   onEdit,
@@ -42,7 +44,7 @@ export function LeadList({
           <p className="text-sm uppercase tracking-[0.2em] text-cyan-300/70">Lead pipeline</p>
           <h2 className="mt-2 text-2xl font-semibold text-white">Browse and manage leads</h2>
           <p className="mt-2 text-sm text-slate-400">
-            Search by name or email, narrow with filters, then inspect or edit individual records.
+            Search by name or email, narrow with filters, then inspect or edit individual records. Delete access is limited to admins.
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -170,11 +172,13 @@ export function LeadList({
                           <button className="button-secondary px-3 py-2" onClick={() => onSelect(lead.id)} type="button">
                             Details
                           </button>
-                          <button className="button-danger px-3 py-2" onClick={() => onDelete(lead)} type="button">
-                            Delete
-                          </button>
-                        </div>
-                      </td>
+                           {canDelete ? (
+                             <button className="button-danger px-3 py-2" onClick={() => onDelete(lead)} type="button">
+                               Delete
+                             </button>
+                           ) : null}
+                         </div>
+                       </td>
                     </tr>
                   );
                 })}

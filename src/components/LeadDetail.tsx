@@ -4,19 +4,20 @@ type LeadDetailProps = {
   errorMessage?: string | null;
   isLoading: boolean;
   lead: Lead | null;
+  canDelete: boolean;
   onDelete: (lead: Lead) => void;
   onEdit: (lead: Lead) => void;
 };
 
-export function LeadDetail({ errorMessage, isLoading, lead, onDelete, onEdit }: LeadDetailProps) {
+export function LeadDetail({ canDelete, errorMessage, isLoading, lead, onDelete, onEdit }: LeadDetailProps) {
   return (
     <section className="panel p-6">
       <div className="mb-6">
         <p className="text-sm uppercase tracking-[0.2em] text-cyan-300/70">Lead detail</p>
         <h2 className="mt-2 text-2xl font-semibold text-white">Inspect the selected record</h2>
-        <p className="mt-2 text-sm text-slate-400">
-          Use this view to review contact details, notes, and last updates before editing or deleting.
-        </p>
+         <p className="mt-2 text-sm text-slate-400">
+           Use this view to review contact details, notes, and last updates before editing. Delete access is limited to admins.
+         </p>
       </div>
 
       {isLoading ? <div className="notice-info">Loading lead details...</div> : null}
@@ -70,9 +71,11 @@ export function LeadDetail({ errorMessage, isLoading, lead, onDelete, onEdit }: 
             <button className="button-primary" onClick={() => onEdit(lead)} type="button">
               Edit lead
             </button>
-            <button className="button-danger" onClick={() => onDelete(lead)} type="button">
-              Delete lead
-            </button>
+            {canDelete ? (
+              <button className="button-danger" onClick={() => onDelete(lead)} type="button">
+                Delete lead
+              </button>
+            ) : null}
           </div>
         </div>
       ) : null}

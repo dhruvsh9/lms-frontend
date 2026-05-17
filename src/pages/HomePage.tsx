@@ -103,7 +103,7 @@ export function HomePage() {
               </div>
               <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
                 <div className="text-2xl font-semibold text-white">CRUD</div>
-                <p className="mt-2 text-sm text-slate-400">Create, inspect, update, and delete leads without leaving the dashboard shell.</p>
+                <p className="mt-2 text-sm text-slate-400">Create, inspect, and update leads for all users, with delete reserved for admins.</p>
               </div>
               <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
                 <div className="text-2xl font-semibold text-white">Browse</div>

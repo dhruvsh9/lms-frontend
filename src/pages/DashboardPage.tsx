@@ -35,6 +35,7 @@ type FeedbackState = {
 export function DashboardPage() {
   const navigate = useNavigate();
   const { accessToken, logout, session } = useAuth();
+  const canDeleteLeads = session?.user.role === 'admin';
   const [query, setQuery] = useState<LeadQueryParams>(INITIAL_QUERY);
   const [searchValue, setSearchValue] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -290,6 +291,9 @@ export function DashboardPage() {
                 <div className="text-slate-500">Signed in as</div>
                 <div className="mt-1 font-semibold text-white">{session?.user.name}</div>
                 <div className="text-slate-400">{session?.user.email}</div>
+                <div className="mt-2 text-xs uppercase tracking-[0.18em] text-cyan-300">
+                  Role: {session?.user.role ?? 'unknown'}
+                </div>
               </div>
               <button className="button-secondary" onClick={handleLogout} type="button">
                 Logout
@@ -310,6 +314,7 @@ export function DashboardPage() {
           />
 
           <LeadDetail
+            canDelete={canDeleteLeads}
             errorMessage={selectedLeadId ? detailError : null}
             isLoading={Boolean(selectedLeadId) && isLoadingDetail}
             lead={selectedLeadId ? selectedLead : null}
@@ -325,6 +330,7 @@ export function DashboardPage() {
         </div>
 
         <LeadList
+          canDelete={canDeleteLeads}
           errorMessage={listError}
           exportErrorMessage={exportError}
           isExporting={isExportingCsv}
